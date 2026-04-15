@@ -1,32 +1,62 @@
-import tkinter as ventana # colocar sobrenombre 
+import tkinter as ventana
+from tkinter import messagebox
 
 class Formulario:
     def __init__(self):
-        self.color = "rojo"
-        self.entry_nombre = " "
-        self.label_resultado = " "
-        self.formulario = " "
+        self.formulario = None
+        self.campos = {}
+        self.almacenamiento = []
+        self.label_estado = None
         
     def iniciar_ventana(self):
-        self.formulario = ventana.Tk() #widgets
+        self.formulario = ventana.Tk()
         self.formulario.title("Registro de usuario")
-        self.formulario.geometry("800x800")
+        self.formulario.geometry("500x700")
         self.formulario.resizable(False, True)
-        self.formulario.configure(bg=r"red", cursor="hand2")
+        self.formulario.configure(bg="red", cursor="hand2")
         return self.formulario
     
     def iniciar_preguntas(self):
-        #label --> titulos 
-        label_nombre = ventana.Label(self.formulario, text="Ingrese su nombre: ")
-        label_nombre.config(padx=10 , pady=10, borderwidth=2 , fg="blue")
-        label_nombre.pack()
+        nombres_campos = ["Nombre", "Apellido", "Cédula", "Celular", "Ciudad"]
         
-        #entry --> input text --> cajitas de texto
-        self.entry_nombre = ventana.Entry(self.formulario)
-        self.entry_nombre.configure(bg="yellow")
-        self.entry_nombre.pack()
+        for nombre in nombres_campos:
+            lbl = ventana.Label(self.formulario, text=f"Ingrese su {nombre}:")
+            lbl.config(padx=5, pady=5, borderwidth=2, fg="blue")
+            lbl.pack()
+            entry = ventana.Entry(self.formulario)
+            entry.configure(bg="yellow")
+            entry.pack(pady=5)
+            self.campos[nombre] = entry
         
-        #button --> botones
-        boton_enviar = ventana.Button(self.formulario, text="Enviar", command="onclick()")
-        boton_enviar.configure(bg="blue")
-        boton_enviar.pack()
+        self.label_estado = ventana.Label(self.formulario, text="Estado: Pendiente", bg="red", fg="white")
+        self.label_estado.pack(pady=10)
+        
+        boton_enviar = ventana.Button(
+            self.formulario, 
+            text="Registrar", 
+            command=self.funcion_general,
+            bg="blue",
+            fg="white"
+        )
+        boton_enviar.pack(pady=20)
+
+    def validar_datos(self):
+        for nombre, entry in self.campos.items():
+            if not entry.get().strip():
+                return False
+        return True
+
+    def guardar_informacion(self):
+        datos_capturados = {nombre: entry.get() for nombre, entry in self.campos.items()}
+        self.almacenamiento.append(datos_capturados)
+        print("Información en almacenamiento:", self.almacenamiento)
+
+    def funcion_general(self):
+        if self.validar_datos():
+            self.label_estado.config(text="Estado: Campos Válidos (Llenos)", fg="lightgreen")
+            self.guardar_informacion()
+            messagebox.showinfo("Éxito", "Datos guardados correctamente")
+            for e in self.campos.values(): e.delete(0, ventana.END)
+        else:
+            self.label_estado.config(text="Estado: Campos Vacíos", fg="black")
+            messagebox.showwarning("Atención", "Todos los campos deben estar diligenciados")
